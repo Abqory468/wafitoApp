@@ -1,22 +1,19 @@
-// To parse this JSON data, do
-//
-//     final nowPlaying = nowPlayingFromJson(jsonString);
-
 import 'dart:convert';
 
-NowPlaying nowPlayingFromJson(String str) => NowPlaying.fromJson(json.decode(str));
+NowPlaying nowPlayingFromJson(String str) =>
+    NowPlaying.fromJson(json.decode(str));
 
 String nowPlayingToJson(NowPlaying data) => json.encode(data.toJson());
 
 class NowPlaying {
-  final Dates dates;
+  final Dates? dates;
   final int page;
   final List<Result> results;
   final int totalPages;
   final int totalResults;
 
   NowPlaying({
-    required this.dates,
+    this.dates,
     required this.page,
     required this.results,
     required this.totalPages,
@@ -24,25 +21,27 @@ class NowPlaying {
   });
 
   factory NowPlaying.fromJson(Map<String, dynamic> json) => NowPlaying(
-    dates: Dates.fromJson(json["dates"]),
-    page: json["page"],
-    results: List<Result>.from(json["results"].map((x) => Result.fromJson(x))),
-    totalPages: json["total_pages"],
-    totalResults: json["total_results"],
-  );
+        dates: json["dates"] != null ? Dates.fromJson(json["dates"]) : null,
+        page: json["page"] ?? 1,
+        results: List<Result>.from(
+          (json["results"] as List? ?? []).map((x) => Result.fromJson(x)),
+        ),
+        totalPages: json["total_pages"] ?? 1,
+        totalResults: json["total_results"] ?? 0,
+      );
 
   Map<String, dynamic> toJson() => {
-    "dates": dates.toJson(),
-    "page": page,
-    "results": List<dynamic>.from(results.map((x) => x.toJson())),
-    "total_pages": totalPages,
-    "total_results": totalResults,
-  };
+        "dates": dates?.toJson(),
+        "page": page,
+        "results": List<dynamic>.from(results.map((x) => x.toJson())),
+        "total_pages": totalPages,
+        "total_results": totalResults,
+      };
 }
 
 class Dates {
-  final DateTime maximum;
-  final DateTime minimum;
+  final DateTime? maximum;
+  final DateTime? minimum;
 
   Dates({
     required this.maximum,
@@ -50,19 +49,23 @@ class Dates {
   });
 
   factory Dates.fromJson(Map<String, dynamic> json) => Dates(
-    maximum: DateTime.parse(json["maximum"]),
-    minimum: DateTime.parse(json["minimum"]),
-  );
+        maximum: DateTime.tryParse(json["maximum"]?.toString() ?? ''),
+        minimum: DateTime.tryParse(json["minimum"]?.toString() ?? ''),
+      );
 
   Map<String, dynamic> toJson() => {
-    "maximum": "${maximum.year.toString().padLeft(4, '0')}-${maximum.month.toString().padLeft(2, '0')}-${maximum.day.toString().padLeft(2, '0')}",
-    "minimum": "${minimum.year.toString().padLeft(4, '0')}-${minimum.month.toString().padLeft(2, '0')}-${minimum.day.toString().padLeft(2, '0')}",
-  };
+        "maximum": maximum == null
+            ? null
+            : "${maximum!.year.toString().padLeft(4, '0')}-${maximum!.month.toString().padLeft(2, '0')}-${maximum!.day.toString().padLeft(2, '0')}",
+        "minimum": minimum == null
+            ? null
+            : "${minimum!.year.toString().padLeft(4, '0')}-${minimum!.month.toString().padLeft(2, '0')}-${minimum!.day.toString().padLeft(2, '0')}",
+      };
 }
 
 class Result {
   final bool adult;
-  final String backdropPath;
+  final String? backdropPath;
   final List<int> genreIds;
   final int id;
   final String title;
@@ -70,8 +73,8 @@ class Result {
   final String originalTitle;
   final String overview;
   final double popularity;
-  final String posterPath;
-  final DateTime releaseDate;
+  final String? posterPath;
+  final DateTime? releaseDate;
   final bool softcore;
   final bool video;
   final double voteAverage;
@@ -96,38 +99,42 @@ class Result {
   });
 
   factory Result.fromJson(Map<String, dynamic> json) => Result(
-    adult: json["adult"],
-    backdropPath: json["backdrop_path"],
-    genreIds: List<int>.from(json["genre_ids"].map((x) => x)),
-    id: json["id"],
-    title: json["title"],
-    originalLanguage: json["original_language"],
-    originalTitle: json["original_title"],
-    overview: json["overview"],
-    popularity: json["popularity"]?.toDouble(),
-    posterPath: json["poster_path"],
-    releaseDate: DateTime.parse(json["release_date"]),
-    softcore: json["softcore"],
-    video: json["video"],
-    voteAverage: json["vote_average"]?.toDouble(),
-    voteCount: json["vote_count"],
-  );
+        adult: json["adult"] ?? false,
+        backdropPath: json["backdrop_path"],
+        genreIds: List<int>.from(
+          (json["genre_ids"] as List? ?? []).map((x) => x as int),
+        ),
+        id: json["id"] ?? 0,
+        title: json["title"] ?? '',
+        originalLanguage: json["original_language"] ?? '',
+        originalTitle: json["original_title"] ?? '',
+        overview: json["overview"] ?? '',
+        popularity: (json["popularity"] as num?)?.toDouble() ?? 0.0,
+        posterPath: json["poster_path"],
+        releaseDate: DateTime.tryParse(json["release_date"]?.toString() ?? ''),
+        softcore: json["softcore"] ?? false,
+        video: json["video"] ?? false,
+        voteAverage: (json["vote_average"] as num?)?.toDouble() ?? 0.0,
+        voteCount: json["vote_count"] ?? 0,
+      );
 
   Map<String, dynamic> toJson() => {
-    "adult": adult,
-    "backdrop_path": backdropPath,
-    "genre_ids": List<dynamic>.from(genreIds.map((x) => x)),
-    "id": id,
-    "title": title,
-    "original_language": originalLanguage,
-    "original_title": originalTitle,
-    "overview": overview,
-    "popularity": popularity,
-    "poster_path": posterPath,
-    "release_date": "${releaseDate.year.toString().padLeft(4, '0')}-${releaseDate.month.toString().padLeft(2, '0')}-${releaseDate.day.toString().padLeft(2, '0')}",
-    "softcore": softcore,
-    "video": video,
-    "vote_average": voteAverage,
-    "vote_count": voteCount,
-  };
+        "adult": adult,
+        "backdrop_path": backdropPath,
+        "genre_ids": List<dynamic>.from(genreIds.map((x) => x)),
+        "id": id,
+        "title": title,
+        "original_language": originalLanguage,
+        "original_title": originalTitle,
+        "overview": overview,
+        "popularity": popularity,
+        "poster_path": posterPath,
+        "release_date": releaseDate == null
+            ? null
+            : "${releaseDate!.year.toString().padLeft(4, '0')}-${releaseDate!.month.toString().padLeft(2, '0')}-${releaseDate!.day.toString().padLeft(2, '0')}",
+        "softcore": softcore,
+        "video": video,
+        "vote_average": voteAverage,
+        "vote_count": voteCount,
+      };
 }

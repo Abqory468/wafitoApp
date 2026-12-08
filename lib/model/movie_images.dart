@@ -1,10 +1,7 @@
-// To parse this JSON data, do
-//
-//     final movieImages = movieImagesFromJson(jsonString);
-
 import 'dart:convert';
 
-MovieImages movieImagesFromJson(String str) => MovieImages.fromJson(json.decode(str));
+MovieImages movieImagesFromJson(String str) =>
+    MovieImages.fromJson(json.decode(str));
 
 String movieImagesToJson(MovieImages data) => json.encode(data.toJson());
 
@@ -22,18 +19,24 @@ class MovieImages {
   });
 
   factory MovieImages.fromJson(Map<String, dynamic> json) => MovieImages(
-    id: json["id"],
-    backdrops: List<Backdrop>.from(json["backdrops"].map((x) => Backdrop.fromJson(x))),
-    logos: List<Backdrop>.from(json["logos"].map((x) => Backdrop.fromJson(x))),
-    posters: List<Backdrop>.from(json["posters"].map((x) => Backdrop.fromJson(x))),
-  );
+        id: json["id"] ?? 0,
+        backdrops: List<Backdrop>.from(
+          (json["backdrops"] as List? ?? []).map((x) => Backdrop.fromJson(x)),
+        ),
+        logos: List<Backdrop>.from(
+          (json["logos"] as List? ?? []).map((x) => Backdrop.fromJson(x)),
+        ),
+        posters: List<Backdrop>.from(
+          (json["posters"] as List? ?? []).map((x) => Backdrop.fromJson(x)),
+        ),
+      );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "backdrops": List<dynamic>.from(backdrops.map((x) => x.toJson())),
-    "logos": List<dynamic>.from(logos.map((x) => x.toJson())),
-    "posters": List<dynamic>.from(posters.map((x) => x.toJson())),
-  };
+        "id": id,
+        "backdrops": List<dynamic>.from(backdrops.map((x) => x.toJson())),
+        "logos": List<dynamic>.from(logos.map((x) => x.toJson())),
+        "posters": List<dynamic>.from(posters.map((x) => x.toJson())),
+      };
 }
 
 class Backdrop {
@@ -58,24 +61,24 @@ class Backdrop {
   });
 
   factory Backdrop.fromJson(Map<String, dynamic> json) => Backdrop(
-    aspectRatio: json["aspect_ratio"]?.toDouble(),
-    height: json["height"],
-    iso31661: json["iso_3166_1"],
-    iso6391: json["iso_639_1"],
-    filePath: json["file_path"],
-    voteAverage: json["vote_average"]?.toDouble(),
-    voteCount: json["vote_count"],
-    width: json["width"],
-  );
+        aspectRatio: (json["aspect_ratio"] as num?)?.toDouble() ?? 0.0,
+        height: json["height"] ?? 0,
+        iso31661: json["iso_3166_1"],
+        iso6391: json["iso_639_1"],
+        filePath: json["file_path"] ?? '',
+        voteAverage: (json["vote_average"] as num?)?.toDouble() ?? 0.0,
+        voteCount: json["vote_count"] ?? 0,
+        width: json["width"] ?? 0,
+      );
 
   Map<String, dynamic> toJson() => {
-    "aspect_ratio": aspectRatio,
-    "height": height,
-    "iso_3166_1": iso31661,
-    "iso_639_1": iso6391,
-    "file_path": filePath,
-    "vote_average": voteAverage,
-    "vote_count": voteCount,
-    "width": width,
-  };
+        "aspect_ratio": aspectRatio,
+        "height": height,
+        "iso_3166_1": iso31661,
+        "iso_639_1": iso6391,
+        "file_path": filePath,
+        "vote_average": voteAverage,
+        "vote_count": voteCount,
+        "width": width,
+      };
 }

@@ -1,10 +1,7 @@
-// To parse this JSON data, do
-//
-//     final movieVideos = movieVideosFromJson(jsonString);
-
 import 'dart:convert';
 
-MovieVideos movieVideosFromJson(String str) => MovieVideos.fromJson(json.decode(str));
+MovieVideos movieVideosFromJson(String str) =>
+    MovieVideos.fromJson(json.decode(str));
 
 String movieVideosToJson(MovieVideos data) => json.encode(data.toJson());
 
@@ -18,14 +15,16 @@ class MovieVideos {
   });
 
   factory MovieVideos.fromJson(Map<String, dynamic> json) => MovieVideos(
-    id: json["id"],
-    results: List<Result>.from(json["results"].map((x) => Result.fromJson(x))),
-  );
+        id: json["id"] ?? 0,
+        results: List<Result>.from(
+          (json["results"] as List? ?? []).map((x) => Result.fromJson(x)),
+        ),
+      );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "results": List<dynamic>.from(results.map((x) => x.toJson())),
-  };
+        "id": id,
+        "results": List<dynamic>.from(results.map((x) => x.toJson())),
+      };
 }
 
 class Result {
@@ -38,7 +37,7 @@ class Result {
   final String type;
   final bool official;
   final String id;
-  final DateTime publishedAt;
+  final DateTime? publishedAt;
 
   Result({
     required this.iso6391,
@@ -54,28 +53,28 @@ class Result {
   });
 
   factory Result.fromJson(Map<String, dynamic> json) => Result(
-    iso6391: json["iso_639_1"],
-    iso31661: json["iso_3166_1"],
-    name: json["name"],
-    key: json["key"],
-    site: json["site"],
-    size: json["size"],
-    type: json["type"],
-    official: json["official"],
-    id: json["id"],
-    publishedAt: DateTime.parse(json["published_at"]),
-  );
+        iso6391: json["iso_639_1"] ?? '',
+        iso31661: json["iso_3166_1"] ?? '',
+        name: json["name"] ?? '',
+        key: json["key"] ?? '',
+        site: json["site"] ?? '',
+        size: json["size"] ?? 0,
+        type: json["type"] ?? '',
+        official: json["official"] ?? false,
+        id: json["id"] ?? '',
+        publishedAt: DateTime.tryParse(json["published_at"]?.toString() ?? ''),
+      );
 
   Map<String, dynamic> toJson() => {
-    "iso_639_1": iso6391,
-    "iso_3166_1": iso31661,
-    "name": name,
-    "key": key,
-    "site": site,
-    "size": size,
-    "type": type,
-    "official": official,
-    "id": id,
-    "published_at": publishedAt.toIso8601String(),
-  };
+        "iso_639_1": iso6391,
+        "iso_3166_1": iso31661,
+        "name": name,
+        "key": key,
+        "site": site,
+        "size": size,
+        "type": type,
+        "official": official,
+        "id": id,
+        "published_at": publishedAt?.toIso8601String(),
+      };
 }
